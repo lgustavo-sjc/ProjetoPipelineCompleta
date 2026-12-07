@@ -1,0 +1,57 @@
+# Bloco 1: nome e gatilho
+name: build-images
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "images/**"
+      - ".github/workflows/build-images.yml"
+  workflow_dispatch:
+
+# Bloco 2: permissões do token
+permissions:
+  id-token: write
+  contents: read
+
+# Bloco 3: variável global
+env:
+  AWS_REGION: us-east-1
+
+# Bloco 4: o job com matriz
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: [zabbix-server, zabbix-web, grafana]
+
+    # Bloco 5: os passos
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Credenciais AWS via OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login no ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build e push
+        uses: docker/build-push-action@v7
+        with:
+          context: images/${{ matrix.image }}
+          push: true
+          provenance: false
+          tags: ${{ steps.ecr.outputs.registry }}/lab-${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+          

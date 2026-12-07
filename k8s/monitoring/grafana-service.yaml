@@ -1,0 +1,23 @@
+# Expõe o Grafana na internet por um Classic Load Balancer (opção B).
+# O EKS cria o CLB sozinho nas sub-redes públicas (tag kubernetes.io/role/elb).
+# Antes de um terraform destroy, apague este Service: senão o CLB e seu
+# security group ficam órfãos e travam a exclusão da VPC.
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: monitoring
+  labels:
+    app: grafana
+spec:
+  type: LoadBalancer
+  selector:
+    app: grafana
+  ports:
+    - name: http
+      port: 80          # porta do CLB
+      targetPort: 3000  # porta do container do Grafana
+      protocol: TCP
+  # Só o seu IP chega ao CLB (o mesmo do my_ip_cidr no terraform.tfvars)
+  loadBalancerSourceRanges:
+    - 189.55.127.245/32
