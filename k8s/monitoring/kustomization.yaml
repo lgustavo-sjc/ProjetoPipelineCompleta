@@ -10,8 +10,8 @@ resources:
 - grafana-service.yaml
 images:
 - name: 342740273489.dkr.ecr.us-east-1.amazonaws.com/lab-grafana
-  newTag: b1e1ce1a8ca8075510256156cea50fb828534c29
+  newTag: 379dd59ed61d582c62f582d67ac08b8b5c870705
 - name: 342740273489.dkr.ecr.us-east-1.amazonaws.com/lab-zabbix-server
-  newTag: b1e1ce1a8ca8075510256156cea50fb828534c29
+  newTag: 379dd59ed61d582c62f582d67ac08b8b5c870705
 - name: 342740273489.dkr.ecr.us-east-1.amazonaws.com/lab-zabbix-web
-  newTag: b1e1ce1a8ca8075510256156cea50fb828534c29
+  newTag: 379dd59ed61d582c62f582d67ac08b8b5c870705
